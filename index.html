@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sopotiti Guardian & Poem</title>
+    <style>
+        body { text-align: center; font-family: 'Segoe UI', sans-serif; background-color: #f0faff; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 20px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 10px; min-width: 320px; vertical-align: top; }
+        
+        /* Progress Bar */
+        #progressContainer { width: 80%; background: #eee; border-radius: 10px; margin: 10px auto; height: 20px; overflow: hidden; }
+        #progressBar { width: 0%; height: 100%; background: #90ee90; transition: width 0.3s; }
+
+        /* Animations */
+        .sopotiti { width: 180px; height: auto; margin: 10px auto; display: block; }
+        .shake { animation: shake 0.4s; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .bounce { animation: bounce 0.6s infinite alternate; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-15px); } }
+        
+        /* Poem Book Style */
+        #poemBook { background: #fff5e6; border-left: 10px solid #d2b48c; text-align: left; padding: 15px; display: none; max-width: 300px; margin: 10px auto; font-style: italic; }
+        .poem-line { margin-bottom: 10px; opacity: 0.2; color: #999; transition: opacity 0.5s; }
+        .unlocked { opacity: 1; color: #5d4037; font-weight: bold; }
+
+        /* Buttons & Items */
+        .item { font-size: 50px; cursor: grab; display: inline-block; margin: 10px; touch-action: none; }
+        .button-main { background-color: #ffb6c1; border: none; padding: 15px 30px; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 18px; }
+        .button-main:active { background-color: #ff99aa; transform: scale(0.98); }
+        .motive-msg { color: #ff69b4; font-weight: bold; margin-top: 10px; min-height: 20px; font-size: 18px; }
+        textarea { margin: 10px; border-radius: 10px; border: 2px solid #ffb6c1; padding: 10px; width: 85%; font-size: 16px; height: 60px; }
+    </style>
+</head>
+<body>
+
+    <h1>🌟 Sopotiti Guardian 🌟</h1>
+
+    <div class="card" ondrop="drop(event)" ondragover="allowDrop(event)">
+        <div id="progressContainer"><div id="progressBar"></div></div>
+        <p><strong>Level: <span id="lvlDisplay">0</span></strong> (Log: <span id="expDisplay">0</span>/<span id="nextLvlDisplay">3</span>)</p>
+        
+        <img id="petImage" class="sopotiti" src="https://openmoji.org/data/color/svg/1F95A.svg">
+        <p id="stageText">Help me hatch!</p>
+        <div id="motiveBox" class="motive-msg"></div>
+    </div>
+
+    <div id="poemBook" class="card">
+        <h3>📖 Our Family Poem</h3>
+        <p id="line1" class="poem-line">1. You guide me through the stars so bright,</p>
+        <p id="line2" class="poem-line">2. And keep me safe all through the night.</p>
+        <p id="line3" class="poem-line">3. With every hug and every smile,</p>
+        <p id="line4" class="poem-line">4. You make my life worth every mile.</p>
+        <p id="line5" class="poem-line">5. Mom and Dad, I love you true,</p>
+        <p id="line6" class="poem-line">6. My biggest heroes are both of you!</p>
+    </div>
+
+    <div id="moodTracker" class="card">
+        <h3>📖 Daily Log</h3>
+        <textarea id="vlogInput" placeholder="Write your log here..."></textarea><br>
+        <button class="button-main" onclick="handleActivity()">Submit Log ✨</button>
+    </div>
+
+    <div id="gameActions" style="display:none;">
+        <div class="card">
+            <h3>🎁 Drag to Sopotiti!</h3>
+            <div class="item" draggable="true" ondragstart="drag(event)" id="food">🍓</div>
+            <div class="item" draggable="true" ondragstart="drag(event)" id="ball">⚽</div>
+        </div>
+    </div>
+
+    <script>
+        let exp = 0;
+        let level = 0;
+        let hatched = false;
+        
+        // Requirements for levels
+        const levelReqs = [3, 10, 25, 50, 100]; 
+        const motivation = [
+            "You are doing amazing!",
+            "Sopotiti is proud of you!",
+            "You make the world better!",
+            "Keep going, you're a star!",
+            "Sending you a giant hug!"
+        ];
+
+        const mySopotitiDrawing = "pet.png"; 
+
+        function handleActivity() {
+            // Logic: Even if the box is empty, we will let them submit!
+            exp++;
+            document.getElementById("vlogInput").value = ""; 
+            
+            // Show motivation
+            const randomMsg = motivation[Math.floor(Math.random() * motivation.length)];
+            document.getElementById("motiveBox").innerText = "✨ " + randomMsg;
+
+            // Check for Level Up
+            if (exp >= levelReqs[level]) {
+                levelUp();
+            }
+
+            updateUI();
+            
+            // Animation
+            const pet = document.getElementById("petImage");
+            pet.classList.remove("shake");
+            void pet.offsetWidth;
+            pet.classList.add("shake");
+        }
+
+        function levelUp() {
+            level++;
+            
+            // Show the book on first level up
+            document.getElementById("poemBook").style.display = "inline-block";
+            
+            // Unlock poem lines
+            if (level <= 6) {
+                let line = document.getElementById("line" + level);
+                if (line) line.classList.add("unlocked");
+            }
+
+            // Hatching
+            if (level === 1 && !hatched) {
+                hatched = true;
+                const petImage = document.getElementById("petImage");
+                petImage.src = mySopotitiDrawing;
+                petImage.classList.add("bounce");
+                document.getElementById("stageText").innerText = "🎉 I hatched! Thank you!";
+                document.getElementById("gameActions").style.display = "block";
+                
+                petImage.onerror = function() {
+                    alert("I hatched, but I can't find 'pet.png' in your files!");
+                };
+            }
+        }
+
+        function updateUI() {
+            const currentReq = levelReqs[level] || 100;
+            document.getElementById("expDisplay").innerText = exp;
+            document.getElementById("lvlDisplay").innerText = level;
+            document.getElementById("nextLvlDisplay").innerText = currentReq;
+            
+            let percent = (exp / currentReq) * 100;
+            if (percent > 100) percent = 100;
+            document.getElementById("progressBar").style.width = percent + "%";
+        }
+
+        // Drag and Drop Logic
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const stageText = document.getElementById("stageText");
+            if (data === "food") stageText.innerText = "🍓 Sopotiti loved the strawberry!";
+            else if (data === "ball") stageText.innerText = "⚽ Goal!! Sopotiti loves to play!";
+        }
+    </script>
+</body>
+</html>
